@@ -1,32 +1,80 @@
-# Qgenda Scheduler - Installation & Setup Guide
+# Qgenda Scheduler 🏥📧
 
-This application automatically queries the Qgenda API daily and sends email notifications to residents assigned to contrast coverage.
+An automated PHP application that queries the Qgenda API daily and sends personalized email notifications to residents assigned to contrast coverage duties.
 
-## Prerequisites
+[![Docker Support](https://img.shields.io/badge/Docker-Supported-blue.svg)](https://www.docker.com/)
+[![PHP 8.1+](https://img.shields.io/badge/PHP-8.1+-777BB4.svg)](https://www.php.net/)
+[![XAMPP Compatible](https://img.shields.io/badge/XAMPP-Compatible-orange.svg)](https://www.apachefriends.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-- XAMPP server with PHP 7.4 or higher
-- Windows 10/11 (for Task Scheduler setup)
-- Qgenda API access credentials
-- SMTP email server access (Gmail, Outlook, or corporate email)
+## 🚀 Quick Start
 
-## Installation Steps
+### Docker Deployment (Recommended)
 
-### 1. Download and Setup XAMPP
+```bash
+# 1. Clone the repository
+git clone https://github.com/yourusername/qgenda-scheduler.git
+cd qgenda-scheduler
 
-1. Download XAMPP from https://www.apachefriends.org/
-2. Install XAMPP to `C:\xampp` (default location)
-3. Start Apache service from XAMPP Control Panel
+# 2. Configure environment
+cp .env.docker .env
+nano .env  # Edit with your credentials
 
-### 2. Deploy the Application
+# 3. Start the application
+docker-compose up -d
 
-1. Copy the `qgenda-scheduler` folder to `C:\xampp\htdocs\`
-2. Your application should now be at: `C:\xampp\htdocs\qgenda-scheduler\`
+# 4. Test configuration
+docker-compose exec qgenda-scheduler php scheduler.php --validate-config
 
-### 3. Configuration
+# 5. Access web interface
+open http://localhost:8080/admin.php
+```
 
-#### Option A: Using .env File (Recommended)
-1. Copy `.env.example` to `.env`
-2. Edit the `.env` file with your actual credentials:
+### Traditional XAMPP Deployment
+
+```bash
+# 1. Install XAMPP
+# Download from https://www.apachefriends.org/
+
+# 2. Deploy application
+# Extract to C:\xampp\htdocs\qgenda-scheduler\ (Windows)
+# or /opt/lampp/htdocs/qgenda-scheduler/ (Linux)
+
+# 3. Run automated setup
+setup.bat      # Windows
+./setup.sh     # Linux/macOS
+
+# 4. Configure credentials in .env file
+```
+
+## ✨ Features
+
+- 🔄 **Daily Automated Scheduling**: Runs at 6:00 AM Pacific Time
+- 📧 **Personalized Email Notifications**: HTML and text templates
+- 🔐 **Secure API Integration**: Qgenda API with retry logic and error handling
+- 🐳 **Docker Support**: Easy containerized deployment
+- 🌐 **Cross-Platform**: Windows, macOS, and Linux support
+- 📊 **Web Administration**: Built-in admin interface for testing and monitoring
+- 📝 **Comprehensive Logging**: Daily logs with rotation and detailed error tracking
+- 🎨 **Customizable Templates**: Easy-to-modify email templates
+- ⚙️ **Flexible Configuration**: Environment variables and configuration files
+
+## 📋 Requirements
+
+### Docker Deployment
+- Docker Desktop or Docker Engine
+- Docker Compose v2.0+
+- 2GB free disk space
+
+### Manual Deployment
+- XAMPP (Apache + PHP 7.4+)
+- PHP extensions: curl, json, openssl
+- Qgenda API access
+- SMTP email server access
+
+## 🛠️ Configuration
+
+### Required Environment Variables
 
 ```bash
 # Qgenda API Credentials
@@ -44,138 +92,120 @@ FROM_EMAIL=scheduler@yourcompany.com
 FROM_NAME=Radiology Scheduler
 
 # Application Settings
-TIMEZONE=America/Los_Angeles
+TZ=America/Los_Angeles
 LOG_LEVEL=INFO
-SCHEDULE_TIME=06:00
 ```
 
-#### Option B: Using config.php File
-1. Copy `config/config.example.php` to `config/config.php`
-2. Edit the configuration values directly in the PHP file
-
-### 4. Email Setup (Gmail Example)
-
-For Gmail SMTP:
+### Gmail SMTP Setup
 1. Enable 2-Factor Authentication on your Google account
-2. Generate an App Password:
-   - Go to Google Account settings
-   - Security → 2-Step Verification → App passwords
-   - Generate password for "Mail"
-3. Use the generated app password in `SMTP_PASSWORD`
+2. Generate App Password: Google Account → Security → App passwords
+3. Use the app password in `SMTP_PASSWORD`
 
-### 5. Test the Configuration
+## 📖 Documentation
 
-#### Command Line Testing:
+- **[Quick Start Guide](QUICKSTART.md)** - Get up and running in minutes
+- **[Docker Guide](DOCKER.md)** - Comprehensive Docker deployment
+- **[Full Documentation](README.md)** - Complete setup and configuration
+- **[Troubleshooting](TROUBLESHOOTING.md)** - Common issues and solutions
+
+## 🔧 Usage
+
+### Docker Commands
+
 ```bash
-cd C:\xampp\htdocs\qgenda-scheduler
-php scheduler.php --validate-config
-php scheduler.php --test-email=your_email@example.com
+# Start application
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Test email
+docker-compose exec qgenda-scheduler php scheduler.php --test-email=admin@yourorg.com
+
+# Manual run
+docker-compose exec qgenda-scheduler php scheduler.php
 ```
 
-#### Web Interface Testing:
-- Open: `http://localhost/qgenda-scheduler/scheduler.php?validate`
-- Test email: `http://localhost/qgenda-scheduler/scheduler.php?test-email=your_email@example.com`
+### Build Script Commands
 
-## Windows Task Scheduler Setup
+```bash
+# Linux/macOS
+./docker-build.sh start
+./docker-build.sh test admin@yourorg.com
+./docker-build.sh logs -f
 
-### 1. Create the Scheduled Task
+# Windows
+docker-build.bat start
+docker-build.bat test admin@yourorg.com
+docker-build.bat logs -f
+```
 
-1. Open **Task Scheduler** (search in Start menu)
-2. Click **Create Basic Task** in the right panel
-3. Follow these steps:
+## 📁 Project Structure
 
-#### General Tab:
-- **Name**: Qgenda Contrast Scheduler
-- **Description**: Daily notification system for contrast coverage assignments
-- **Security options**: Select "Run whether user is logged on or not"
-- **Run with highest privileges**: ✓ (checked)
+```
+qgenda-scheduler/
+├── src/                    # Core application classes
+│   ├── QgendaClient.php    # API client
+│   ├── EmailService.php    # Email handling
+│   ├── TemplateEngine.php  # Template processing
+│   ├── Logger.php          # Logging system
+│   └── ConfigManager.php   # Configuration management
+├── templates/              # Email templates
+│   ├── contrast_notification.html
+│   └── contrast_notification.txt
+├── config/                 # Configuration files
+├── docker/                 # Docker-specific files
+├── logs/                   # Application logs
+├── scheduler.php           # Main application
+├── admin.php              # Web administration interface
+├── docker-compose.yml     # Docker orchestration
+├── Dockerfile             # Container definition
+└── setup scripts          # Automated setup
+```
 
-#### Triggers Tab:
-- Click **New**
-- **Begin the task**: On a schedule
-- **Settings**: Daily
-- **Start**: 6:00:00 AM
-- **Recur every**: 1 days
-- **Enabled**: ✓ (checked)
+## 🐛 Troubleshooting
 
-#### Actions Tab:
-- Click **New**
-- **Action**: Start a program
-- **Program/script**: `C:\xampp\php\php.exe`
-- **Add arguments**: `scheduler.php`
-- **Start in**: `C:\xampp\htdocs\qgenda-scheduler`
-
-#### Conditions Tab:
-- **Start the task only if the computer is on AC power**: ✗ (unchecked)
-- **Stop if the computer switches to battery power**: ✗ (unchecked)
-- **Wake the computer to run this task**: ✓ (checked)
-
-#### Settings Tab:
-- **Allow task to be run on demand**: ✓ (checked)
-- **Run task as soon as possible after a scheduled start is missed**: ✓ (checked)
-- **If the task fails, restart every**: 5 minutes
-- **Attempt to restart up to**: 3 times
-
-### 2. Test the Scheduled Task
-
-1. Right-click the task in Task Scheduler
-2. Select **Run** to test immediately
-3. Check the **History** tab for execution results
-4. Review logs in `C:\xampp\htdocs\qgenda-scheduler\logs\`
-
-## Monitoring and Maintenance
-
-### Log Files
-- Location: `qgenda-scheduler/logs/`
-- Format: `scheduler_YYYY-MM-DD.log`
-- Retention: 30 days (configurable)
-
-### Important Log Messages:
-- `=== Qgenda Scheduler Starting ===` - Process begins
-- `Successfully authenticated with Qgenda API` - API connection OK
-- `Found X contrast coverage assignments` - Assignments detected
-- `Email SUCCESS` - Notification sent successfully
-- `=== Qgenda Scheduler Completed: SUCCESS ===` - Process finished
-
-### Troubleshooting
-
-#### Common Issues:
+### Common Issues
 
 1. **Authentication Failed**
-   - Verify Qgenda credentials in config
+   - Verify Qgenda credentials in `.env`
    - Check company key is correct
-   - Ensure API access is enabled for your account
+   - Ensure API access is enabled
 
-2. **Email Sending Failed**
+2. **Email Not Sending**
    - Verify SMTP settings
    - Check app password for Gmail
-   - Ensure firewall allows SMTP connections
+   - Test with: `php scheduler.php --test-email=test@example.com`
 
-3. **No Contrast Assignments Found**
-   - Verify keywords in `config/config.php` under `contrast_keywords`
-   - Check if schedule data contains expected task names
+3. **Docker Container Not Starting**
+   - Check `.env` file exists and is configured
+   - View logs: `docker-compose logs`
+   - Verify Docker is running
 
-4. **Task Scheduler Not Running**
-   - Verify PHP path is correct
-   - Check "Start in" directory
-   - Ensure XAMPP services are running
+4. **No Contrast Assignments Found**
+   - Review contrast keywords in configuration
+   - Check schedule data format
+   - Verify date range and API response
 
-### Security Recommendations
+For detailed troubleshooting, see [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
-1. **File Permissions**: Restrict access to config files
-2. **Log Rotation**: Monitor disk space usage
-3. **Credentials**: Use environment variables, not hardcoded values
-4. **SSL/TLS**: Always use encrypted connections (HTTPS/TLS)
+## 🔄 How It Works
 
-## Customization
+1. **Daily Execution**: Runs automatically at 6:00 AM Pacific Time
+2. **API Query**: Authenticates with Qgenda and retrieves daily schedule
+3. **Data Processing**: Filters for contrast coverage assignments
+4. **Notification**: Sends personalized emails to assigned residents
+5. **Logging**: Records all activities for monitoring and debugging
+
+## 🎨 Customization
 
 ### Email Templates
-- HTML template: `templates/contrast_notification.html`
-- Text template: `templates/contrast_notification.txt`
-- Variables available: `{{resident_name}}`, `{{date}}`, `{{location}}`, etc.
+- Edit `templates/contrast_notification.html` for HTML emails
+- Edit `templates/contrast_notification.txt` for plain text
+- Variables: `{{resident_name}}`, `{{date}}`, `{{location}}`, etc.
 
 ### Contrast Keywords
-Edit in `config/config.php`:
+Customize in configuration:
 ```php
 'contrast_keywords' => [
     'contrast',
@@ -186,30 +216,35 @@ Edit in `config/config.php`:
 ],
 ```
 
-### Schedule Time
-Change in config:
-```php
-'schedule_time' => '06:00', // 24-hour format
-```
+## 📈 Monitoring
 
-## Support and Updates
+- **Web Interface**: http://localhost:8080/admin.php
+- **Log Files**: `logs/scheduler_YYYY-MM-DD.log`
+- **Health Checks**: Built-in Docker health monitoring
+- **Email Reports**: Success/failure notifications
 
-### Logs Analysis
-Check daily logs for:
-- API connectivity issues
-- Email delivery failures
-- Configuration problems
+## 🤝 Contributing
 
-### Performance Monitoring
-- Execution time (logged automatically)
-- Email delivery success rate
-- API response times
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Test thoroughly
+5. Submit a pull request
 
-### Backup Recommendations
-- Backup configuration files
-- Keep logs for audit trail
-- Document any customizations
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🆘 Support
+
+- **Issues**: [GitHub Issues](https://github.com/yourusername/qgenda-scheduler/issues)
+- **Documentation**: Check the docs in this repository
+- **Logs**: Review application logs for troubleshooting
+
+## 🏷️ Tags
+
+`php` `qgenda` `scheduler` `email` `docker` `xampp` `radiology` `automation` `cron` `smtp` `healthcare` `api`
 
 ---
 
-For technical support, review the log files first, then check the troubleshooting section above.
+Built with ❤️ for healthcare automation
