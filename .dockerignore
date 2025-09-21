@@ -1,0 +1,41 @@
+# Add Docker-specific files to .gitignore
+# Configuration files with sensitive data
+.env
+.env.docker
+config/config.php
+
+# Log files
+logs/*.log
+
+# Docker volumes
+docker-volumes/
+
+# Temporary files
+*.tmp
+*.temp
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Test files
+test_output/
+debug/
+
+# Cache files
+*.cache
+
+# Docker build context (if needed)
+.dockerignore

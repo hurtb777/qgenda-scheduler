@@ -1,0 +1,30 @@
+Good Morning, {{resident_name}}!
+
+You are scheduled for contrast coverage today ({{date}}).
+
+ASSIGNMENT DETAILS:
+- Resident: {{resident_name}}
+- Date: {{date}}
+- Location: {{location}}
+- Shift Time: {{shift_start}} - {{shift_end}}
+{{#rotation}}- Rotation: {{rotation}}{{/rotation}}
+{{#service}}- Service: {{service}}{{/service}}
+
+{{#notes}}
+ADDITIONAL NOTES:
+{{notes}}
+{{/notes}}
+
+IMPORTANT REMINDERS:
+- Please review contrast protocols before your shift
+- Ensure you have access to contrast reaction management guidelines
+- Contact the attending radiologist if you have any questions
+- Report any contrast reactions immediately to the supervising physician
+
+If you have any questions about your assignment or need to make changes, please contact the scheduling coordinator as soon as possible.
+
+Have a great day!
+
+---
+This is an automated message from the Radiology Scheduling System.
+Generated on {{timestamp}}

@@ -1,0 +1,33 @@
+# Configuration files with sensitive data
+.env
+config/config.php
+
+# Log files
+logs/*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Backup files
+*.backup
+*.bak
+*~
+
+# Test files
+test_output/
+debug/
+
+# Cache files
+*.cache

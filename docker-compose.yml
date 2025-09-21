@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  qgenda-scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qgenda-scheduler
+    ports:
+      - "8080:80"
+    volumes:
+      - ./logs:/var/www/html/logs
+      - ./.env:/var/www/html/.env:ro
+      - ./config:/var/www/html/config:ro
+    environment:
+      - TZ=America/Los_Angeles
+      # Override with environment variables if needed
+      - QGENDA_EMAIL=${QGENDA_EMAIL:-}
+      - QGENDA_PASSWORD=${QGENDA_PASSWORD:-}
+      - QGENDA_COMPANY_KEY=${QGENDA_COMPANY_KEY:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_ENCRYPTION=${SMTP_ENCRYPTION:-tls}
+      - FROM_EMAIL=${FROM_EMAIL:-}
+      - FROM_NAME=${FROM_NAME:-Radiology Scheduler}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/admin.php"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    labels:
+      - "com.qgenda.scheduler.description=Qgenda Scheduler Application"
+      - "com.qgenda.scheduler.version=1.0.0"
+
+  # Optional: Add a database service if needed in the future
+  # mysql:
+  #   image: mysql:8.0
+  #   container_name: qgenda-scheduler-db
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpassword}
+  #     MYSQL_DATABASE: ${DB_NAME:-qgenda_scheduler}
+  #     MYSQL_USER: ${DB_USER:-qgenda}
+  #     MYSQL_PASSWORD: ${DB_PASSWORD:-password}
+  #   volumes:
+  #     - mysql_data:/var/lib/mysql
+  #   restart: unless-stopped
+
+# volumes:
+#   mysql_data:

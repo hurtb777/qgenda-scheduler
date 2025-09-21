@@ -1,0 +1,11 @@
+# Qgenda Scheduler Cron Job
+# Runs daily at 6:00 AM Pacific Time
+
+# Set timezone
+TZ=America/Los_Angeles
+
+# Daily execution at 6:00 AM Pacific
+0 6 * * * root cd /var/www/html && /usr/local/bin/php scheduler.php >> /var/www/html/logs/cron.log 2>&1
+
+# Optional: Run every 5 minutes for testing (comment out the above line and uncomment this)
+# */5 * * * * root cd /var/www/html && /usr/local/bin/php scheduler.php >> /var/www/html/logs/cron.log 2>&1
